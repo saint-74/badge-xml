@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XML Badge Viewer</title>
+    <script>
+        function loadXML() {
+            // ====================== 自动匹配你的GitHub地址 ======================
+            var xmlURL = "https://saint-74.github.io/badge-xml/badges.xml";
+            var xslURL = "https://saint-74.github.io/badge-xml/style.xsl";
+            // =================================================================
+
+            let xhttp = new XMLHttpRequest();
+            xhttp.open("GET", xmlURL, false);
+            xhttp.send();
+            let xmlDoc = xhttp.responseXML;
+
+            xhttp.open("GET", xslURL, false);
+            xhttp.send();
+            let xslDoc = xhttp.responseXML;
+
+            // 转换XML
+            if (window.XSLTProcessor) {
+                let xslt = new XSLTProcessor();
+                xslt.importStylesheet(xslDoc);
+                let fragment = xslt.transformToFragment(xmlDoc, document);
+                document.getElementById("result").appendChild(fragment);
+            } else {
+                document.getElementById("result").innerHTML = xmlDoc.transformNode(xslDoc);
+            }
+        }
+    </script>
+</head>
+<body onload="loadXML()">
+    <div id="result"></div>
+</body>
+</html>
